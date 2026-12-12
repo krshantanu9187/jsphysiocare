@@ -393,3 +393,17 @@ body.scrolled .fab-wa{opacity:1;pointer-events:auto;transform:none}
 .doc-row-img{flex:0 0 150px;width:150px;min-height:100%}
 .doc-row .card-body{flex:1;min-width:0}
 @media (max-width:599px){.doc-feature{padding:18px;gap:20px}.doc-feat-name{font-size:23px}.doc-row-img{flex-basis:110px;width:110px}}
+
+.doc-feat-img img,.doc-row-img img,.doc-portrait img{object-position:50% 18%}
+.doc-quote{margin:0;padding:16px 20px;border-left:4px solid var(--green);background:var(--mint);border-radius:0 10px 10px 0;font-size:15px;line-height:1.6;font-style:italic;color:var(--navy);display:flex;flex-direction:column;gap:6px}
+.doc-quote span{font-style:normal;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--green-d)}
+.doc-quote.lg{font-size:18px;padding:22px 26px}
+.dd-feat{flex-direction:row;gap:12px;align-items:flex-start}
+.dd-feat-txt{display:flex;flex-direction:column;gap:4px}
+.dd-ava{width:38px;height:38px;border-radius:50%;object-fit:cover;object-position:50% 15%;flex:none;margin-right:10px;border:2px solid #fff;box-shadow:0 0 0 1px var(--line)}
+.dd-ava.lg{width:56px;height:56px;margin:0}
+.dd-doc-item{justify-content:flex-start!important}
+.dd-doc{min-width:380px}
+
+.team-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+@media (max-width:899px){.team-grid{grid-template-columns:1fr}}
