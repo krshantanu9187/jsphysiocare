@@ -363,3 +363,33 @@ body.scrolled .fab-wa{opacity:1;pointer-events:auto;transform:none}
 }
 @media (max-width:419px){.tagline{display:none}.brand-name{font-size:16px}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+
+/* doctor's profile */
+.dd-doc{min-width:340px;padding:10px}
+.dd-feat{display:flex;flex-direction:column;gap:4px;padding:14px;border-radius:8px;background:var(--mint);text-decoration:none;color:var(--navy);white-space:normal}
+.dd-feat:hover{background:#dcefd4;color:var(--navy)}
+.dd-kick{font-size:11px;font-weight:700;letter-spacing:.12em;color:var(--green-d)}
+.dd-name{font-size:15px;font-weight:700;color:var(--navy);display:block}
+.dd-name.sm{font-size:14px}
+.dd-about{font-size:13px;line-height:1.5;color:var(--muted)}
+.dd-label{font-size:11px;font-weight:700;letter-spacing:.12em;color:#7a8692;text-transform:uppercase;padding:12px 12px 4px}
+.dd-doc-item>span{display:flex;flex-direction:column;gap:2px}
+.dd-role{font-size:12px;color:var(--muted);font-weight:500}
+.dd-all{margin-top:6px;padding:11px 12px;border-top:1px solid var(--line);font-size:13px;font-weight:700;letter-spacing:.06em;color:var(--navy2);text-decoration:none}
+.dd-all:hover{color:var(--green-d)}
+.m-feat{display:flex;flex-direction:column;gap:2px;color:#fff!important;font-weight:600}
+.m-kick{font-size:11px;letter-spacing:.12em;color:#9fd88f;font-weight:700}
+.m-label{font-size:11px;letter-spacing:.12em;color:#a9c3df;font-weight:700;text-transform:uppercase;padding:10px 0 2px}
+.m-items small{color:#a9c3df}
+.m-all{color:#9fd88f!important;font-weight:700;font-size:14px!important}
+.doc-feature{display:flex;flex-wrap:wrap;gap:36px;align-items:center;background:#fff;border-radius:18px;padding:28px;box-shadow:0 2px 14px rgba(27,63,99,.1);border-top:4px solid var(--green)}
+.doc-feat-img{flex:0 1 min(300px,100%);aspect-ratio:4/5;border-radius:14px}
+.doc-feat-body{flex:1 1 min(380px,100%);display:flex;flex-direction:column;gap:14px;align-items:flex-start}
+.doc-feat-name{font-size:30px;font-weight:700;color:var(--navy)}
+.doc-deg.sm{font-size:13px}
+.team-h{margin:44px 0 18px;text-align:center}
+.doc-row{flex-direction:row;align-items:stretch;border:1px solid var(--line);box-shadow:none}
+.doc-row:hover{box-shadow:0 10px 26px rgba(27,63,99,.14)}
+.doc-row-img{flex:0 0 150px;width:150px;min-height:100%}
+.doc-row .card-body{flex:1;min-width:0}
+@media (max-width:599px){.doc-feature{padding:18px;gap:20px}.doc-feat-name{font-size:23px}.doc-row-img{flex-basis:110px;width:110px}}
