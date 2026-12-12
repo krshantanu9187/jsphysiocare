@@ -103,6 +103,8 @@
     return Promise.all(jobs).then(function (res) { return res.some(Boolean); });
   }
 
+  window.JSP_send = send;
+
   $$('.js-form').forEach(function (form) {
     var err = form.querySelector('.form-err');
     var btn = form.querySelector('[type=submit]');
