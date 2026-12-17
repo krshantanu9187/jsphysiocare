@@ -447,3 +447,14 @@ body.scrolled .fab-wa{opacity:1;pointer-events:auto;transform:none}
   .bot-panel{position:fixed;inset:0;width:100%;max-width:none;height:100%;border-radius:0}
 }
 @media (prefers-reduced-motion:reduce){.bot-msg.typing i{animation:none}}
+
+/* Dr. JS 3D */
+.bot-stage{position:absolute;inset:0;display:block;pointer-events:none}
+.bot-fab-2d{position:absolute;inset:0;display:block}.bot-fab-2d svg{width:100%;height:100%;display:block;border-radius:50%}
+.bot.is-3d .bot-fab{width:96px;height:128px;border:0;border-radius:0;background:transparent;box-shadow:none;margin-right:-10px}
+.bot.is-3d .bot-fab:hover{transform:none}
+.bot.is-3d .bot-fab-2d{display:none}
+.bot.is-3d .bot-fab-tip{right:90px;top:26%}
+.bot-fab-tip{background:var(--navy);color:#fff;text-transform:uppercase;letter-spacing:.05em;font-size:12px;border-radius:6px}
+.bot.is-3d .bot-panel{bottom:134px}
+@media (max-width:759px){.bot.is-3d .bot-fab{width:74px;height:98px;margin-right:-6px}.bot.is-3d .bot-fab-tip{right:62px}}
