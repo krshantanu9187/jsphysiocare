@@ -167,18 +167,32 @@
       var digits = text.replace(/\D/g, '').replace(/^91(?=\d{10}$)/, '');
       if (digits.length !== 10) return bot('Hmm, that doesn’t look like a 10-digit number. Please type it again.', []);
       d.phone = digits; flow.step = 'clinic';
-      return bot('Which clinic suits you?', D.clinics.map(function (c, i) { return [c.short, 'clinic:' + i]; }).concat([['🏠 Home visit', 'clinic:home']]));
+      return bot('Would you like to visit our clinic, or should ' + (d.doctor ? '<b>' + esc(d.doctor) + '</b>' : 'our physiotherapist') + ' come to your home?', D.clinics.map(function (c, i) { return ['🏥 Clinic · ' + c.short, 'clinic:' + i]; }).concat([['🏠 Home visit', 'clinic:home']]));
     }
+    if (flow.step === 'when') {
+      d.preferred_time = text; flow.step = 'area';
+      return bot('Got it. Which <b>area / sector in Gurugram</b> should we come to? (Full address can be shared on call.)', []);
+    }
+    if (flow.step === 'area') { d.home_area = text; return sendBooking(); }
   }
   function finishBooking(choice) {
     var d = flow.data;
-    if (choice === 'home') { d.visit_type = 'Home visit'; d.clinic = '—'; } else { d.visit_type = 'Clinic visit'; d.clinic = D.clinics[+choice].name; }
-    d.consent = 'yes (via chat)'; flow = null;
+    if (choice === 'home') {
+      d.visit_type = 'Home visit'; d.clinic = '—'; flow.step = 'when';
+      return bot('🏠 Home visits are available across Gurugram. <b>When would you like ' + (d.doctor ? esc(d.doctor) : 'us') + ' to visit you?</b> Tell me a day and time — e.g. “Tomorrow 5 pm” or “Saturday morning”.',
+        [['Today evening', 'when:Today evening'], ['Tomorrow morning', 'when:Tomorrow morning'], ['Tomorrow evening', 'when:Tomorrow evening'], ['This weekend', 'when:This weekend']]);
+    }
+    d.visit_type = 'Clinic visit'; d.clinic = D.clinics[+choice].name;
+    return sendBooking();
+  }
+  function sendBooking() {
+    var d = flow.data; d.consent = 'yes (via chat)'; flow = null;
     var send = window.JSP_send;
     if (!send) return bot('Please WhatsApp us to confirm: ' + ext(D.wa, 'WhatsApp'));
     bot('Sending your request…', []);
     send('Chatbot booking', d).then(function (ok) {
-      if (ok) bot('✅ Done! We’ve received your request for <b>' + esc(d.service) + '</b>' + (d.doctor ? ' (' + esc(d.doctor) + ')' : '') + '. Our team will call or WhatsApp you on <b>' + d.phone + '</b> shortly to confirm the time.');
+      if (ok && d.visit_type === 'Home visit') bot('✅ Done! Home visit request received' + (d.doctor ? ' for <b>' + esc(d.doctor) + '</b>' : '') + ' — <b>' + esc(d.preferred_time) + '</b>, ' + esc(d.home_area) + '. We’ll call or WhatsApp you on <b>' + d.phone + '</b> to confirm the exact time and address.');
+      else if (ok) bot('✅ Done! We’ve received your request for <b>' + esc(d.service) + '</b>' + (d.doctor ? ' (' + esc(d.doctor) + ')' : '') + '. Our team will call or WhatsApp you on <b>' + d.phone + '</b> shortly to confirm the time.');
       else bot('Sorry, I couldn’t send that right now. Please ' + ext(D.wa, 'WhatsApp us') + ' or call ' + D.phoneTxt + '.');
     });
   }
@@ -191,7 +205,7 @@
     flow = null;
     bot('<div class="bot-doc"><img src="' + doc.img + '" alt=""><div><b>' + esc(doc.name) + '</b><span>' + esc(doc.role) + '</span></div></div>' +
       esc(doc.about) + '<br><br>📍 <b>Centre:</b> ' + esc(doc.centre) + '<br>🕘 <b>Availability:</b> ' + esc(doc.avail) +
-      '<br><small>Exact slot is confirmed on call/WhatsApp.</small><br>' + link(doc.url, 'Full profile') + '<br><br>How would you like to connect?',
+      '<br>🏠 <b>Home visit:</b> available across Gurugram<br><small>Exact slot is confirmed on call/WhatsApp.</small><br>' + link(doc.url, 'Full profile') + '<br><br>How would you like to connect?',
       [['📅 Book with ' + doc.name.replace(/^Dr\.? /, '').split(' ')[0], 'bookdoc:' + key], ['💬 WhatsApp', 'wadoc:' + key], ['📞 Call clinic', 'call'], ['⬅ Main menu', 'menu']]);
   }
   window.JSP_bot = { connect: function (key) { open(true); say('Connect me with ' + esc((findDoc(key) || {}).name || 'a doctor'), 'me'); connectDoc(key); } };
@@ -204,6 +218,7 @@
   function act(a) {
     if (a.indexOf('q:') === 0) return answer(a.slice(2));
     if (a.indexOf('clinic:') === 0 && flow) return finishBooking(a.slice(7));
+    if (a.indexOf('when:') === 0 && flow) return bookingStep(a.slice(5));
     if (a.indexOf('doc:') === 0) return connectDoc(a.slice(4));
     if (a.indexOf('book:') === 0) return startBooking(a.slice(5));
     if (a.indexOf('bookdoc:') === 0) return startBooking(null, findDoc(a.slice(8)));

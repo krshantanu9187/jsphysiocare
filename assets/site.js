@@ -138,7 +138,7 @@
       var sel = form.querySelector('[name=service]');
       var svcLabel = sel.options[sel.selectedIndex].textContent;
       var dt = data.preferred_date ? new Date(data.preferred_date + 'T00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) : (lang === 'hi' ? 'जल्द से जल्द' : 'Earliest available');
-      var rows = [[t('fName'), data.name], [t('fFor'), data.visit_type], [t('fPain'), svcLabel], [t('fClinic'), data.clinic], [t('fDate'), dt]];
+      var rows = [[t('fName'), data.name], [t('fPain'), svcLabel], [t('fClinic'), data.clinic], [t('fDate'), dt]];
       var dl = wrap.querySelector('.summary'); dl.innerHTML = '';
       rows.forEach(function (r) { var d = document.createElement('div'); var a = document.createElement('dt'); a.textContent = r[0]; var b = document.createElement('dd'); b.textContent = r[1] || '—'; d.appendChild(a); d.appendChild(b); dl.appendChild(d); });
     }
