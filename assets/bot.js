@@ -155,9 +155,10 @@
 
   // ---------- booking flow ----------
   var flow = null;
-  function startBooking(svc) {
+  function startBooking(svc, doc) {
     flow = { step: 'name', data: { service: svc || 'General assessment' } };
-    bot('Great — let’s book your appointment. What’s your <b>name</b>?', []);
+    if (doc) { flow.data.doctor = doc.name; flow.data.service = 'Consultation with ' + doc.name; }
+    bot((doc ? 'Great — let’s connect you with <b>' + esc(doc.name) + '</b>. ' : 'Great — let’s book your appointment. ') + 'What’s your <b>name</b>?', []);
   }
   function bookingStep(text) {
     var d = flow.data;
@@ -177,23 +178,44 @@
     if (!send) return bot('Please WhatsApp us to confirm: ' + ext(D.wa, 'WhatsApp'));
     bot('Sending your request…', []);
     send('Chatbot booking', d).then(function (ok) {
-      if (ok) bot('✅ Done! We’ve received your request for <b>' + esc(d.service) + '</b>. Our team will call or WhatsApp you on <b>' + d.phone + '</b> shortly to confirm the time.');
+      if (ok) bot('✅ Done! We’ve received your request for <b>' + esc(d.service) + '</b>' + (d.doctor ? ' (' + esc(d.doctor) + ')' : '') + '. Our team will call or WhatsApp you on <b>' + d.phone + '</b> shortly to confirm the time.');
       else bot('Sorry, I couldn’t send that right now. Please ' + ext(D.wa, 'WhatsApp us') + ' or call ' + D.phoneTxt + '.');
     });
   }
+
+  // ---------- connect to a doctor ----------
+  var findDoc = function (key) { return D.docs.filter(function (x) { return x.key === key; })[0]; };
+  var waFor = function (doc) { return D.wa.split('?')[0] + '?text=' + encodeURIComponent('Hi JS Physiocare, I would like to connect with ' + doc.name + ' (' + doc.role + ').'); };
+  function connectDoc(key) {
+    var doc = findDoc(key); if (!doc) return act('docs');
+    flow = null;
+    bot('<div class="bot-doc"><img src="' + doc.img + '" alt=""><div><b>' + esc(doc.name) + '</b><span>' + esc(doc.role) + '</span></div></div>' +
+      esc(doc.about) + '<br><br>📍 <b>Centre:</b> ' + esc(doc.centre) + '<br>🕘 <b>Availability:</b> ' + esc(doc.avail) +
+      '<br><small>Exact slot is confirmed on call/WhatsApp.</small><br>' + link(doc.url, 'Full profile') + '<br><br>How would you like to connect?',
+      [['📅 Book with ' + doc.name.replace(/^Dr\.? /, '').split(' ')[0], 'bookdoc:' + key], ['💬 WhatsApp', 'wadoc:' + key], ['📞 Call clinic', 'call'], ['⬅ Main menu', 'menu']]);
+  }
+  window.JSP_bot = { connect: function (key) { open(true); say('Connect me with ' + esc((findDoc(key) || {}).name || 'a doctor'), 'me'); connectDoc(key); } };
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-connect]'); if (!b) return;
+    e.preventDefault(); window.JSP_bot.connect(b.getAttribute('data-connect'));
+  });
 
   // ---------- intents ----------
   function act(a) {
     if (a.indexOf('q:') === 0) return answer(a.slice(2));
     if (a.indexOf('clinic:') === 0 && flow) return finishBooking(a.slice(7));
+    if (a.indexOf('doc:') === 0) return connectDoc(a.slice(4));
     if (a.indexOf('book:') === 0) return startBooking(a.slice(5));
+    if (a.indexOf('bookdoc:') === 0) return startBooking(null, findDoc(a.slice(8)));
+    if (a.indexOf('wadoc:') === 0) { var dw = findDoc(a.slice(6)); window.open(waFor(dw), '_blank', 'noopener'); return bot('Opening WhatsApp with a message for <b>' + esc(dw.name) + '</b>… If it didn’t open, ' + ext(waFor(dw), 'tap here') + '.'); }
+    if (a === 'call') return bot('📞 Call us on <a href="' + D.tel + '">' + D.phoneTxt + '</a> (' + esc(D.hours) + ').');
     switch (a) {
       case 'book': return startBooking();
       case 'pain': return bot('Where is the pain or problem? Pick one or type it in your own words.', chips.pain);
       case 'loc': return bot('We have two clinics in Gurugram:<br>' + D.clinics.map(function (c) { return '<b>' + esc(c.name) + '</b><br>' + esc(c.address) + '<br>📞 ' + c.phones + '<br>' + ext(c.map, 'Get directions'); }).join('<br><br>'));
       case 'time': return bot('Both clinics are open <b>' + esc(D.hours) + '</b>. Sunday visits and home visits can be arranged on request.');
       case 'home': return bot('Yes! We offer <b>home visits across Gurugram</b> — especially helpful after surgery, for elderly patients and neuro rehab.', [['📅 Book a home visit', 'book'], ['💬 WhatsApp us', 'wa'], ['⬅ Main menu', 'menu']]);
-      case 'docs': return bot('Meet our team:<br>' + D.docs.map(function (d) { return link(d.url, '<b>' + esc(d.name) + '</b> — ' + esc(d.role)); }).join('<br>') + '<br>' + link(P.doctors, 'All doctors'));
+      case 'docs': return bot('Meet our team — tap a name to connect:<br>' + D.docs.map(function (d) { return '<b>' + esc(d.name) + '</b> — ' + esc(d.role); }).join('<br>') + '<br>' + link(P.doctors, 'All doctors'), D.docs.map(function (d) { return ['🔗 ' + d.name, 'doc:' + d.key]; }).concat([['⬅ Main menu', 'menu']]));
       case 'wa': window.open(D.wa, '_blank', 'noopener'); return bot('Opening WhatsApp… If it didn’t open, ' + ext(D.wa, 'tap here') + '.');
       case 'menu': return bot('What else can I help with?');
     }
@@ -236,9 +258,9 @@
   }
 
   // ---------- open/close ----------
-  function open() {
+  function open(skipGreet) {
     panel.hidden = false; root.classList.add('open'); store.set('jsp_bot_seen', '1'); if (d3) d3.pause();
-    if (!log.children.length) bot('Hi, I’m <b>Dr. JS</b> 👋 — JS Physiocare’s virtual assistant. I can help you book an appointment, find the right treatment or our clinics.<br><small>I can’t diagnose — our physiotherapists will assess you in person.</small>');
+    if (!log.children.length && !skipGreet) bot('Hi, I’m <b>Dr. JS</b> 👋 — JS Physiocare’s virtual assistant. I can help you book an appointment, find the right treatment or our clinics.<br><small>I can’t diagnose — our physiotherapists will assess you in person.</small>');
     setTimeout(function () { input.focus({ preventScroll: true }); }, 500);
   }
   function close() { panel.hidden = true; root.classList.remove('open'); if (d3) d3.resume(); }
@@ -246,7 +268,7 @@
   function boot3D() {
     if (!webglOK()) return;
     loadThree().then(function () {
-      try { d3 = buildDoctor(root.querySelector('.bot-stage'), fab); root.classList.add('is-3d'); if (!panel.hidden) d3.pause(); }
+      try { d3 = buildDoctor(root.querySelector('.bot-stage'), fab); root.classList.add('is-3d'); var f2 = root.querySelector('.bot-fab-2d'); if (f2) f2.style.display = 'none'; if (!panel.hidden) d3.pause(); }
       catch (e) { if (window.console) console.warn('[Dr. JS] 3D failed, using 2D mascot', e); }
     }).catch(function () {});
   }
